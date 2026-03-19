@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: data-processor
+  config:
+    import: configserver:http://config-server:8888
+    activate:
+      on-profile: docker

@@ -1,0 +1,26 @@
+### JetBrains (IntelliJ IDEA) ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+cmake-build-*/
+
+### Java / Maven ###
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+### Logs & Temp ###
+*.log
+temp/
+tmp/
+
+### OS Files ###
+.DS_Store
+Thumbs.db
+
+### Spring Boot ###
+.mvn/wrapper/maven-wrapper.jar

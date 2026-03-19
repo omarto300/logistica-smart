@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: logistica-gateway
+  config:
+    import: configserver:http://localhost:8888
+    activate:
+      on-profile: local

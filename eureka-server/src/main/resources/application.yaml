@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: eureka-server  # 👈 este nombre debe coincidir con el archivo en config-files
+  profiles:
+    default: local       # si no se especifica perfil, usa local

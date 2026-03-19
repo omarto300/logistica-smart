@@ -1,0 +1,64 @@
+server:
+  port: 0
+
+spring:
+  config:
+    activate:
+      on-profile: local
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: processor-group
+      auto-offset-reset: earliest
+  rabbitmq:
+    host: localhost
+    port: 5672
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${spring.cloud.client.ip-address}:${random.uuid}
+    non-secure-port: ${server.port}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: W3C              # ← mismo formato en TODOS los microservicios
+    export:
+      zipkin:
+        endpoint: "http://localhost:9411/api/v2/spans"
+
+logging:
+  level:
+    zipkin2: DEBUG
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+    level: "%5p ${logging.pattern.correlation} %logger{36} : %msg%n"
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      rabbitAlerts:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 2          # ← faltaba esto, evita abrir con 1 sola llamada
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        recordExceptions:
+          - org.springframework.amqp.AmqpException
+          - java.io.IOException
+  retry:
+    instances:
+      rabbitAlerts:
+        maxAttempts: 3
+        waitDuration: 2s
+        retryExceptions:
+          - org.springframework.amqp.AmqpException

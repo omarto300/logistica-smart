@@ -1,0 +1,57 @@
+spring: 
+  config: 
+    activate:
+      on-profile: docker
+  cloud:
+    loadbalancer:
+      cache:
+        enabled: false
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: edge-ingestor-route
+              uri: lb://edge-ingestor
+              predicates:
+                - Path=/api/ingesta/**
+              filters:
+                - RewritePath=/api/ingesta/(?<segment>.*), /${segment}
+
+            - id: notification-service-route
+              uri: lb://notificacion-service
+              predicates:
+               - Path=/api/notification/**
+              filters:
+                - RewritePath=/api/notification/(?<segment>.*), /${segment}
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+    registry-fetch-interval-seconds: 5   # ← refresca cada 5s en vez de 30s
+    initial-instance-info-replication-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    # ✅ UUID garantiza unicidad sin depender del puerto
+    instance-id: ${spring.application.name}:${spring.cloud.client.ip-address}:${random.uuid}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: W3C              # ← mismo formato en TODOS los microservicios
+    export:
+      zipkin:
+        endpoint: "http://zipkin:9411/api/v2/spans"
+
+logging:
+  level:
+    zipkin2: DEBUG
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+    level: "%5p ${logging.pattern.correlation} %logger{36} : %msg%n"
+
+server:
+  port: 8080

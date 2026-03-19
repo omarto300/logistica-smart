@@ -1,0 +1,45 @@
+spring: 
+  config: 
+    activate:
+      on-profile: local
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: edge-ingestor-route
+              uri: lb://edge-ingestor
+              predicates:
+                - Path=/api/ingesta/**
+
+            - id: notification-service-route
+              uri: lb://notification-service
+              predicates:
+               - Path=/api/notification/**
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${spring.cloud.client.ip-address}:${random.uuid}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: W3C
+    export:
+      zipkin:
+        endpoint: http://localhost:9411/api/v2/spans
+
+logging:
+  level:
+    zipkin2: DEBUG
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+    level: "%5p ${logging.pattern.correlation} %logger{36} : %msg%n"
+
+server:
+  port: 8080

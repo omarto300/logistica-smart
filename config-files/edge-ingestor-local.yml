@@ -1,0 +1,51 @@
+server:
+  port: 0
+
+spring:
+  config:
+    activate:
+      on-profile: local
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: processor-group
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+  integration:
+    management:
+      observation-patterns: "*"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${spring.cloud.client.ip-address}:${random.uuid}
+    non-secure-port: ${server.port}
+
+mqtt:
+  broker-host: tcp://localhost:1883
+  client-id: ingestor-client
+  topic: sensores/temperatura
+
+kafka:
+  topic: sensor-data
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: W3C              # ← mismo formato en TODOS los microservicios
+    export:
+      zipkin:
+        endpoint: "http://localhost:9411/api/v2/spans"
+
+logging:
+  level:
+    zipkin2: DEBUG
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+    level: "%5p ${logging.pattern.correlation} %logger{36} : %msg%n"
